@@ -57,7 +57,12 @@ class SandflySecurityConnector(BaseConnector):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
+            None,
+        )
 
     def _process_html_response(self, response, action_result):
         # An html response, treat it like an error
@@ -85,14 +90,21 @@ class SandflySecurityConnector(BaseConnector):
         try:
             resp_json = r.json()
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -137,7 +149,9 @@ class SandflySecurityConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         # Create a URL to connect to
         url = self._base_url + endpoint
@@ -150,7 +164,12 @@ class SandflySecurityConnector(BaseConnector):
                 **kwargs,
             )
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"
+                ),
+                resp_json,
+            )
 
         return self._process_response(r, action_result)
 
@@ -172,7 +191,9 @@ class SandflySecurityConnector(BaseConnector):
         headers["Authorization"] = "Bearer " + self._access_token
 
         # First get the Sandfly Server version
-        ret_val, response = self._make_rest_call("/version", action_result, params=None, headers=headers)
+        ret_val, response = self._make_rest_call(
+            "/version", action_result, params=None, headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -187,7 +208,9 @@ class SandflySecurityConnector(BaseConnector):
         self.save_progress("Sandfly Server Version: {}".format(response["version"]))
 
         # Next get the Sandfly Server license information
-        ret_val, response = self._make_rest_call("/license", action_result, params=None, headers=headers)
+        ret_val, response = self._make_rest_call(
+            "/license", action_result, params=None, headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -271,7 +294,9 @@ class SandflySecurityConnector(BaseConnector):
         myparams = dict()
         myparams["summary"] = "true"
 
-        ret_val, response = self._make_rest_call("/hosts", action_result, params=myparams, headers=headers)
+        ret_val, response = self._make_rest_call(
+            "/hosts", action_result, params=myparams, headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -301,14 +326,18 @@ class SandflySecurityConnector(BaseConnector):
         # self.save_progress("ip_hostname: {}\nhost_id: {}".format(ip_hostname, my_host_id))
 
         if my_host_id is None:
-            return action_result.set_status(phantom.APP_ERROR, f"IP/Hostname [{ip_hostname}] not found")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"IP/Hostname [{ip_hostname}] not found"
+            )
 
         headers = dict()
         headers["Accept"] = "application/json"
         headers["Content-Type"] = "application/json"
         headers["Authorization"] = "Bearer " + self._access_token
 
-        ret_val, response = self._make_rest_call("/sandflies", action_result, params=None, headers=headers)
+        ret_val, response = self._make_rest_call(
+            "/sandflies", action_result, params=None, headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -349,7 +378,9 @@ class SandflySecurityConnector(BaseConnector):
 
         # self.save_progress(json.dumps(scan_payload))
 
-        ret_val, response = self._make_rest_call("/scan", action_result, method="post", data=json.dumps(scan_payload), headers=headers)
+        ret_val, response = self._make_rest_call(
+            "/scan", action_result, method="post", data=json.dumps(scan_payload), headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -397,7 +428,9 @@ class SandflySecurityConnector(BaseConnector):
         myparams = dict()
         myparams["summary"] = "true"
 
-        ret_val, response = self._make_rest_call("/hosts", action_result, params=myparams, headers=headers)
+        ret_val, response = self._make_rest_call(
+            "/hosts", action_result, params=myparams, headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -427,14 +460,18 @@ class SandflySecurityConnector(BaseConnector):
         # self.save_progress("ip_hostname: {}\nhost_id: {}".format(ip_hostname, my_host_id))
 
         if my_host_id is None:
-            return action_result.set_status(phantom.APP_ERROR, f"IP/Hostname [{ip_hostname}] not found")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"IP/Hostname [{ip_hostname}] not found"
+            )
 
         headers = dict()
         headers["Accept"] = "application/json"
         headers["Content-Type"] = "application/json"
         headers["Authorization"] = "Bearer " + self._access_token
 
-        ret_val, response = self._make_rest_call("/sandflies", action_result, params=None, headers=headers)
+        ret_val, response = self._make_rest_call(
+            "/sandflies", action_result, params=None, headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -475,7 +512,9 @@ class SandflySecurityConnector(BaseConnector):
 
         # self.save_progress(json.dumps(scan_payload))
 
-        ret_val, response = self._make_rest_call("/scan", action_result, method="post", data=json.dumps(scan_payload), headers=headers)
+        ret_val, response = self._make_rest_call(
+            "/scan", action_result, method="post", data=json.dumps(scan_payload), headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -523,7 +562,9 @@ class SandflySecurityConnector(BaseConnector):
         myparams = dict()
         myparams["summary"] = "true"
 
-        ret_val, response = self._make_rest_call("/hosts", action_result, params=myparams, headers=headers)
+        ret_val, response = self._make_rest_call(
+            "/hosts", action_result, params=myparams, headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -553,14 +594,18 @@ class SandflySecurityConnector(BaseConnector):
         # self.save_progress("ip_hostname: {}\nhost_id: {}".format(ip_hostname, my_host_id))
 
         if my_host_id is None:
-            return action_result.set_status(phantom.APP_ERROR, f"IP/Hostname [{ip_hostname}] not found")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"IP/Hostname [{ip_hostname}] not found"
+            )
 
         headers = dict()
         headers["Accept"] = "application/json"
         headers["Content-Type"] = "application/json"
         headers["Authorization"] = "Bearer " + self._access_token
 
-        ret_val, response = self._make_rest_call("/sandflies", action_result, params=None, headers=headers)
+        ret_val, response = self._make_rest_call(
+            "/sandflies", action_result, params=None, headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -587,7 +632,9 @@ class SandflySecurityConnector(BaseConnector):
 
         # self.save_progress(json.dumps(scan_payload))
 
-        ret_val, response = self._make_rest_call("/scan", action_result, method="post", data=json.dumps(scan_payload), headers=headers)
+        ret_val, response = self._make_rest_call(
+            "/scan", action_result, method="post", data=json.dumps(scan_payload), headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -635,7 +682,9 @@ class SandflySecurityConnector(BaseConnector):
         myparams = dict()
         myparams["summary"] = "true"
 
-        ret_val, response = self._make_rest_call("/hosts", action_result, params=myparams, headers=headers)
+        ret_val, response = self._make_rest_call(
+            "/hosts", action_result, params=myparams, headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -665,14 +714,18 @@ class SandflySecurityConnector(BaseConnector):
         # self.save_progress("ip_hostname: {}\nhost_id: {}".format(ip_hostname, my_host_id))
 
         if my_host_id is None:
-            return action_result.set_status(phantom.APP_ERROR, f"IP/Hostname [{ip_hostname}] not found")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"IP/Hostname [{ip_hostname}] not found"
+            )
 
         headers = dict()
         headers["Accept"] = "application/json"
         headers["Content-Type"] = "application/json"
         headers["Authorization"] = "Bearer " + self._access_token
 
-        ret_val, response = self._make_rest_call("/sandflies", action_result, params=None, headers=headers)
+        ret_val, response = self._make_rest_call(
+            "/sandflies", action_result, params=None, headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -699,7 +752,9 @@ class SandflySecurityConnector(BaseConnector):
 
         # self.save_progress(json.dumps(scan_payload))
 
-        ret_val, response = self._make_rest_call("/scan", action_result, method="post", data=json.dumps(scan_payload), headers=headers)
+        ret_val, response = self._make_rest_call(
+            "/scan", action_result, method="post", data=json.dumps(scan_payload), headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -747,7 +802,9 @@ class SandflySecurityConnector(BaseConnector):
         myparams = dict()
         myparams["summary"] = "true"
 
-        ret_val, response = self._make_rest_call("/hosts", action_result, params=myparams, headers=headers)
+        ret_val, response = self._make_rest_call(
+            "/hosts", action_result, params=myparams, headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -777,14 +834,18 @@ class SandflySecurityConnector(BaseConnector):
         # self.save_progress("ip_hostname: {}\nhost_id: {}".format(ip_hostname, my_host_id))
 
         if my_host_id is None:
-            return action_result.set_status(phantom.APP_ERROR, f"IP/Hostname [{ip_hostname}] not found")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"IP/Hostname [{ip_hostname}] not found"
+            )
 
         headers = dict()
         headers["Accept"] = "application/json"
         headers["Content-Type"] = "application/json"
         headers["Authorization"] = "Bearer " + self._access_token
 
-        ret_val, response = self._make_rest_call("/sandflies", action_result, params=None, headers=headers)
+        ret_val, response = self._make_rest_call(
+            "/sandflies", action_result, params=None, headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -811,7 +872,9 @@ class SandflySecurityConnector(BaseConnector):
 
         # self.save_progress(json.dumps(scan_payload))
 
-        ret_val, response = self._make_rest_call("/scan", action_result, method="post", data=json.dumps(scan_payload), headers=headers)
+        ret_val, response = self._make_rest_call(
+            "/scan", action_result, method="post", data=json.dumps(scan_payload), headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -859,7 +922,9 @@ class SandflySecurityConnector(BaseConnector):
         myparams = dict()
         myparams["summary"] = "true"
 
-        ret_val, response = self._make_rest_call("/hosts", action_result, params=myparams, headers=headers)
+        ret_val, response = self._make_rest_call(
+            "/hosts", action_result, params=myparams, headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -889,14 +954,18 @@ class SandflySecurityConnector(BaseConnector):
         # self.save_progress("ip_hostname: {}\nhost_id: {}".format(ip_hostname, my_host_id))
 
         if my_host_id is None:
-            return action_result.set_status(phantom.APP_ERROR, f"IP/Hostname [{ip_hostname}] not found")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"IP/Hostname [{ip_hostname}] not found"
+            )
 
         headers = dict()
         headers["Accept"] = "application/json"
         headers["Content-Type"] = "application/json"
         headers["Authorization"] = "Bearer " + self._access_token
 
-        ret_val, response = self._make_rest_call("/sandflies", action_result, params=None, headers=headers)
+        ret_val, response = self._make_rest_call(
+            "/sandflies", action_result, params=None, headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -923,7 +992,9 @@ class SandflySecurityConnector(BaseConnector):
 
         # self.save_progress(json.dumps(scan_payload))
 
-        ret_val, response = self._make_rest_call("/scan", action_result, method="post", data=json.dumps(scan_payload), headers=headers)
+        ret_val, response = self._make_rest_call(
+            "/scan", action_result, method="post", data=json.dumps(scan_payload), headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -971,7 +1042,9 @@ class SandflySecurityConnector(BaseConnector):
         myparams = dict()
         myparams["summary"] = "true"
 
-        ret_val, response = self._make_rest_call("/hosts", action_result, params=myparams, headers=headers)
+        ret_val, response = self._make_rest_call(
+            "/hosts", action_result, params=myparams, headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -1001,14 +1074,18 @@ class SandflySecurityConnector(BaseConnector):
         # self.save_progress("ip_hostname: {}\nhost_id: {}".format(ip_hostname, my_host_id))
 
         if my_host_id is None:
-            return action_result.set_status(phantom.APP_ERROR, f"IP/Hostname [{ip_hostname}] not found")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"IP/Hostname [{ip_hostname}] not found"
+            )
 
         headers = dict()
         headers["Accept"] = "application/json"
         headers["Content-Type"] = "application/json"
         headers["Authorization"] = "Bearer " + self._access_token
 
-        ret_val, response = self._make_rest_call("/sandflies", action_result, params=None, headers=headers)
+        ret_val, response = self._make_rest_call(
+            "/sandflies", action_result, params=None, headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -1035,7 +1112,9 @@ class SandflySecurityConnector(BaseConnector):
 
         # self.save_progress(json.dumps(scan_payload))
 
-        ret_val, response = self._make_rest_call("/scan", action_result, method="post", data=json.dumps(scan_payload), headers=headers)
+        ret_val, response = self._make_rest_call(
+            "/scan", action_result, method="post", data=json.dumps(scan_payload), headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -1083,7 +1162,9 @@ class SandflySecurityConnector(BaseConnector):
         myparams = dict()
         myparams["summary"] = "true"
 
-        ret_val, response = self._make_rest_call("/hosts", action_result, params=myparams, headers=headers)
+        ret_val, response = self._make_rest_call(
+            "/hosts", action_result, params=myparams, headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -1113,14 +1194,18 @@ class SandflySecurityConnector(BaseConnector):
         # self.save_progress("ip_hostname: {}\nhost_id: {}".format(ip_hostname, my_host_id))
 
         if my_host_id is None:
-            return action_result.set_status(phantom.APP_ERROR, f"IP/Hostname [{ip_hostname}] not found")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"IP/Hostname [{ip_hostname}] not found"
+            )
 
         headers = dict()
         headers["Accept"] = "application/json"
         headers["Content-Type"] = "application/json"
         headers["Authorization"] = "Bearer " + self._access_token
 
-        ret_val, response = self._make_rest_call("/sandflies", action_result, params=None, headers=headers)
+        ret_val, response = self._make_rest_call(
+            "/sandflies", action_result, params=None, headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -1147,7 +1232,9 @@ class SandflySecurityConnector(BaseConnector):
 
         # self.save_progress(json.dumps(scan_payload))
 
-        ret_val, response = self._make_rest_call("/scan", action_result, method="post", data=json.dumps(scan_payload), headers=headers)
+        ret_val, response = self._make_rest_call(
+            "/scan", action_result, method="post", data=json.dumps(scan_payload), headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -1196,7 +1283,9 @@ class SandflySecurityConnector(BaseConnector):
         myparams = dict()
         myparams["summary"] = "true"
 
-        ret_val, response = self._make_rest_call("/hosts", action_result, params=myparams, headers=headers)
+        ret_val, response = self._make_rest_call(
+            "/hosts", action_result, params=myparams, headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -1206,7 +1295,11 @@ class SandflySecurityConnector(BaseConnector):
         # Now post process the data,  uncomment code as you deem fit
         data_list = response["data"]
         for item in data_list:
-            endpoint = {"hostname": item["hostname"], "ip": item["last_seen_ip_addr"], "os_info": item["os_info_os_release_pretty_name"]}
+            endpoint = {
+                "hostname": item["hostname"],
+                "ip": item["last_seen_ip_addr"],
+                "os_info": item["os_info_os_release_pretty_name"],
+            }
             self.save_progress(json.dumps(endpoint, indent=4, sort_keys=False))  # nosemgrep
             # Add the response into the data section
             action_result.add_data(endpoint)
@@ -1247,7 +1340,9 @@ class SandflySecurityConnector(BaseConnector):
         myparams = dict()
         myparams["summary"] = "true"
 
-        ret_val, response = self._make_rest_call("/hosts", action_result, params=myparams, headers=headers)
+        ret_val, response = self._make_rest_call(
+            "/hosts", action_result, params=myparams, headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -1278,7 +1373,9 @@ class SandflySecurityConnector(BaseConnector):
         self.save_progress(f"ip_hostname: {ip_hostname}\nhost_id: {my_host_id}")
 
         if my_host_id is None:
-            return action_result.set_status(phantom.APP_ERROR, f"IP/Hostname [{ip_hostname}] not found")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"IP/Hostname [{ip_hostname}] not found"
+            )
 
         # Add the response into the data section
         # action_result.add_data(response)
@@ -1319,7 +1416,9 @@ class SandflySecurityConnector(BaseConnector):
         myparams = dict()
         myparams["summary"] = "true"
 
-        ret_val, response = self._make_rest_call("/hosts", action_result, params=myparams, headers=headers)
+        ret_val, response = self._make_rest_call(
+            "/hosts", action_result, params=myparams, headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -1349,7 +1448,9 @@ class SandflySecurityConnector(BaseConnector):
         self.save_progress(f"ip_hostname: {ip_hostname}\nhost_id: {my_host_id}")
 
         if my_host_id is None:
-            return action_result.set_status(phantom.APP_ERROR, f"IP/Hostname [{ip_hostname}] not found")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"IP/Hostname [{ip_hostname}] not found"
+            )
 
         headers = dict()
         headers["Accept"] = "application/json"
@@ -1361,8 +1462,16 @@ class SandflySecurityConnector(BaseConnector):
             "size": 9999,
             "filter": {
                 "items": [
-                    {"columnField": "data.name", "operatorValue": "equals", "value": "recon_user_list_all"},
-                    {"columnField": "header.host_id", "operatorValue": "equals", "value": my_host_id},
+                    {
+                        "columnField": "data.name",
+                        "operatorValue": "equals",
+                        "value": "recon_user_list_all",
+                    },
+                    {
+                        "columnField": "header.host_id",
+                        "operatorValue": "equals",
+                        "value": my_host_id,
+                    },
                 ],
                 "linkoperator": "and",
             },
@@ -1370,7 +1479,9 @@ class SandflySecurityConnector(BaseConnector):
         }
         # self.save_progress(json.dumps(payload, indent=4, sort_keys=True))
 
-        ret_val, response = self._make_rest_call("/results", action_result, method="post", data=json.dumps(payload), headers=headers)
+        ret_val, response = self._make_rest_call(
+            "/results", action_result, method="post", data=json.dumps(payload), headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -1394,7 +1505,9 @@ class SandflySecurityConnector(BaseConnector):
             # self.save_progress("{} - username [{}] userid [{}]".format(the_nodename, the_username, the_userid))
 
         self.save_progress(f"my_counter: {my_counter}")
-        self.save_progress("more_results: [{}] - total: [{}]".format(response["more_results"], response["total"]))
+        self.save_progress(
+            "more_results: [{}] - total: [{}]".format(response["more_results"], response["total"])
+        )
 
         # Add the response into the data section
         # action_result.add_data(response)
@@ -1435,7 +1548,9 @@ class SandflySecurityConnector(BaseConnector):
         myparams = dict()
         myparams["summary"] = "true"
 
-        ret_val, response = self._make_rest_call("/hosts", action_result, params=myparams, headers=headers)
+        ret_val, response = self._make_rest_call(
+            "/hosts", action_result, params=myparams, headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -1465,7 +1580,9 @@ class SandflySecurityConnector(BaseConnector):
         self.save_progress(f"ip_hostname: {ip_hostname}\nhost_id: {my_host_id}")
 
         if my_host_id is None:
-            return action_result.set_status(phantom.APP_ERROR, f"IP/Hostname [{ip_hostname}] not found")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"IP/Hostname [{ip_hostname}] not found"
+            )
 
         headers = dict()
         headers["Accept"] = "application/json"
@@ -1477,8 +1594,16 @@ class SandflySecurityConnector(BaseConnector):
             "size": 9999,
             "filter": {
                 "items": [
-                    {"columnField": "data.name", "operatorValue": "equals", "value": "recon_process_list_all"},
-                    {"columnField": "header.host_id", "operatorValue": "equals", "value": my_host_id},
+                    {
+                        "columnField": "data.name",
+                        "operatorValue": "equals",
+                        "value": "recon_process_list_all",
+                    },
+                    {
+                        "columnField": "header.host_id",
+                        "operatorValue": "equals",
+                        "value": my_host_id,
+                    },
                 ],
                 "linkoperator": "and",
             },
@@ -1486,7 +1611,9 @@ class SandflySecurityConnector(BaseConnector):
         }
         # self.save_progress(json.dumps(payload, indent=4, sort_keys=True))
 
-        ret_val, response = self._make_rest_call("/results", action_result, method="post", data=json.dumps(payload), headers=headers)
+        ret_val, response = self._make_rest_call(
+            "/results", action_result, method="post", data=json.dumps(payload), headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -1515,7 +1642,9 @@ class SandflySecurityConnector(BaseConnector):
                 # self.save_progress("{} - process name [{}] pid [{}]".format(the_nodename, the_proc_name, the_proc_id))
 
         self.save_progress(f"my_counter: all processes {my_counter1} - non-null {my_counter2}")
-        self.save_progress("more_results: [{}] - total: [{}]".format(response["more_results"], response["total"]))
+        self.save_progress(
+            "more_results: [{}] - total: [{}]".format(response["more_results"], response["total"])
+        )
 
         # Add the response into the data section
         # action_result.add_data(response)
@@ -1646,7 +1775,9 @@ def main():
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
