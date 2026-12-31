@@ -4,7 +4,7 @@ Publisher: Sandfly Security, Ltd. <br>
 Connector Version: 1.4.3 <br>
 Product Vendor: Sandfly Security <br>
 Product Name: Sandfly Security Agentless Linux Security <br>
-Minimum Product Version: 6.3.0
+Minimum Product Version: 7.0.0
 
 Sandfly Security app to gather information, initiate system scans and other actions on the Sandfly Server
 

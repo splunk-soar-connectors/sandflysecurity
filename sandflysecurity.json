@@ -7,7 +7,7 @@
     "logo": "logo_sandflysecurity.svg",
     "logo_dark": "logo_sandflysecurity_dark.svg",
     "product_name": "Sandfly Security Agentless Linux Security",
-    "python_version": "3.9, 3.13",
+    "python_version": "3.13",
     "product_version_regex": ".*",
     "publisher": "Sandfly Security, Ltd.",
     "contributors": [
@@ -20,7 +20,7 @@
     "utctime_updated": "2026-07-20T17:53:14.189045Z",
     "package_name": "phantom_sandflysecurity",
     "main_module": "sandflysecurity_connector.py",
-    "min_phantom_version": "6.3.0",
+    "min_phantom_version": "7.0.0",
     "fips_compliant": false,
     "app_wizard_version": "1.0.0",
     "configuration": {
@@ -885,9 +885,6 @@
             "versions": "EQ(*)"
         }
     ],
-    "pip39_dependencies": {
-        "wheel": []
-    },
     "pip313_dependencies": {
         "wheel": []
     }
