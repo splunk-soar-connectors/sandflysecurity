@@ -16,8 +16,8 @@
         }
     ],
     "license": "Copyright (c) Sandfly Security, Ltd., 2023-2026",
-    "app_version": "1.4.3",
-    "utctime_updated": "2026-07-20T17:53:14.189045Z",
+    "app_version": "1.4.4",
+    "utctime_updated": "2026-12-31T04:31:23.279136Z",
     "package_name": "phantom_sandflysecurity",
     "main_module": "sandflysecurity_connector.py",
     "min_phantom_version": "7.0.0",
