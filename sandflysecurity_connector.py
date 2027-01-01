@@ -1,4 +1,4 @@
-# File: sandflysecurity_connector.py
+# This source file is sandflysecurity_connector.py.
 #
 # Copyright (c) Sandfly Security, Ltd., 2023-2026
 #
@@ -29,7 +29,6 @@ from datetime import datetime
 import phantom.app as phantom
 
 # Usage of the consts file is recommended
-# from sandflysecurity_consts import *
 import requests
 from bs4 import BeautifulSoup
 from phantom.action_result import ActionResult
@@ -159,7 +158,6 @@ class SandflySecurityConnector(BaseConnector):
         try:
             r = request_func(
                 url,
-                # auth=(username, password),  # basic authentication
                 verify=config.get("verify_server_cert", True),
                 **kwargs,
             )
@@ -181,8 +179,6 @@ class SandflySecurityConnector(BaseConnector):
         # i.e. the param dictionary passed to this handler will be empty.
         # Also typically it does not add any data into an action_result either.
         # The status and progress messages are more important.
-
-        # self.save_progress("_handle_test_connectivity")
 
         # make rest call
         headers = dict()
@@ -221,8 +217,6 @@ class SandflySecurityConnector(BaseConnector):
         b_valid_license = False
         b_is_expired = False
 
-        # self.save_progress(json.dumps(response, indent=4, sort_keys=True))
-
         t_customer = response["customer"]
         self.save_progress("Customer Name: {}".format(t_customer["name"]))
         summary["customer_name"] = t_customer["name"]
@@ -260,7 +254,6 @@ class SandflySecurityConnector(BaseConnector):
         return action_result.set_status(phantom.APP_SUCCESS)
 
         # For now return Error with a message, in case of success we don't set the message, but use the summary
-        # return action_result.set_status(phantom.APP_ERROR, "Action not yet implemented")
 
     def _handle_scan_host(self, param):
         # Implement the handler here
@@ -304,7 +297,6 @@ class SandflySecurityConnector(BaseConnector):
             return action_result.get_status()
 
         # Now post process the data,  uncomment code as you deem fit
-        # self.save_progress(json.dumps(response, indent=4, sort_keys=True))
 
         my_host_id = None
 
@@ -313,17 +305,12 @@ class SandflySecurityConnector(BaseConnector):
             the_name = item["hostname"]
             last_ip = item["last_seen_ip_addr"]
             the_id = item["host_id"]
-            # self.save_progress("{} | {}".format(ip_hostname, the_name))
             if last_ip == ip_hostname:
                 my_host_id = the_id
-                # self.save_progress("last_ip match: ip_hostname: {} host_id: {}".format(ip_hostname, my_host_id))
                 break
             if the_name == ip_hostname:
                 my_host_id = the_id
-                # self.save_progress("the_name match: ip_hostname: {} host_id: {}".format(ip_hostname, my_host_id))
                 break
-
-        # self.save_progress("ip_hostname: {}\nhost_id: {}".format(ip_hostname, my_host_id))
 
         if my_host_id is None:
             return action_result.set_status(
@@ -367,16 +354,12 @@ class SandflySecurityConnector(BaseConnector):
                 if b_type_user is True and item["type"] == "user":
                     t_sandfly_list.append(item["name"])
 
-        # self.save_progress(t_sandfly_list)
-
         if len(t_sandfly_list) == 0:
             return action_result.set_status(phantom.APP_ERROR, "No Sandflies selected for scanning")
 
         # make rest call
         t_host_ids = [my_host_id]
         scan_payload = {"host_ids": t_host_ids, "sandfly_list": t_sandfly_list}
-
-        # self.save_progress(json.dumps(scan_payload))
 
         ret_val, response = self._make_rest_call(
             "/scan", action_result, method="post", data=json.dumps(scan_payload), headers=headers
@@ -394,15 +377,12 @@ class SandflySecurityConnector(BaseConnector):
         action_result.add_data(response)
 
         # Add a dictionary that is made up of the most important values from data into the summary
-        # summary = action_result.update_summary({})
-        # summary['num_data'] = len(action_result['data'])
 
         # Return success, no need to set the message, only the status
         # BaseConnector will create a textual message based off of the summary dictionary
         return action_result.set_status(phantom.APP_SUCCESS)
 
         # For now return Error with a message, in case of success we don't set the message, but use the summary
-        # return action_result.set_status(phantom.APP_ERROR, "Action not yet implemented")
 
     def _handle_sandfly_full_investigation(self, param):
         # Implement the handler here
@@ -438,7 +418,6 @@ class SandflySecurityConnector(BaseConnector):
             return action_result.get_status()
 
         # Now post process the data,  uncomment code as you deem fit
-        # self.save_progress(json.dumps(response, indent=4, sort_keys=True))
 
         my_host_id = None
 
@@ -447,17 +426,12 @@ class SandflySecurityConnector(BaseConnector):
             the_name = item["hostname"]
             last_ip = item["last_seen_ip_addr"]
             the_id = item["host_id"]
-            # self.save_progress("{} | {}".format(ip_hostname, the_name))
             if last_ip == ip_hostname:
                 my_host_id = the_id
-                # self.save_progress("last_ip match: ip_hostname: {} host_id: {}".format(ip_hostname, my_host_id))
                 break
             if the_name == ip_hostname:
                 my_host_id = the_id
-                # self.save_progress("the_name match: ip_hostname: {} host_id: {}".format(ip_hostname, my_host_id))
                 break
-
-        # self.save_progress("ip_hostname: {}\nhost_id: {}".format(ip_hostname, my_host_id))
 
         if my_host_id is None:
             return action_result.set_status(
@@ -501,16 +475,12 @@ class SandflySecurityConnector(BaseConnector):
                 if item["type"] == "user":
                     t_sandfly_list.append(item["name"])
 
-        # self.save_progress(t_sandfly_list)
-
         if len(t_sandfly_list) == 0:
             return action_result.set_status(phantom.APP_ERROR, "No Sandflies selected for scanning")
 
         # make rest call
         t_host_ids = [my_host_id]
         scan_payload = {"host_ids": t_host_ids, "sandfly_list": t_sandfly_list}
-
-        # self.save_progress(json.dumps(scan_payload))
 
         ret_val, response = self._make_rest_call(
             "/scan", action_result, method="post", data=json.dumps(scan_payload), headers=headers
@@ -528,15 +498,12 @@ class SandflySecurityConnector(BaseConnector):
         action_result.add_data(response)
 
         # Add a dictionary that is made up of the most important values from data into the summary
-        # summary = action_result.update_summary({})
-        # summary['num_data'] = len(action_result['data'])
 
         # Return success, no need to set the message, only the status
         # BaseConnector will create a textual message based off of the summary dictionary
         return action_result.set_status(phantom.APP_SUCCESS)
 
         # For now return Error with a message, in case of success we don't set the message, but use the summary
-        # return action_result.set_status(phantom.APP_ERROR, "Action not yet implemented")
 
     def _handle_sandfly_process_investigation(self, param):
         # Implement the handler here
@@ -572,7 +539,6 @@ class SandflySecurityConnector(BaseConnector):
             return action_result.get_status()
 
         # Now post process the data,  uncomment code as you deem fit
-        # self.save_progress(json.dumps(response, indent=4, sort_keys=True))
 
         my_host_id = None
 
@@ -581,17 +547,12 @@ class SandflySecurityConnector(BaseConnector):
             the_name = item["hostname"]
             last_ip = item["last_seen_ip_addr"]
             the_id = item["host_id"]
-            # self.save_progress("{} | {}".format(ip_hostname, the_name))
             if last_ip == ip_hostname:
                 my_host_id = the_id
-                # self.save_progress("last_ip match: ip_hostname: {} host_id: {}".format(ip_hostname, my_host_id))
                 break
             if the_name == ip_hostname:
                 my_host_id = the_id
-                # self.save_progress("the_name match: ip_hostname: {} host_id: {}".format(ip_hostname, my_host_id))
                 break
-
-        # self.save_progress("ip_hostname: {}\nhost_id: {}".format(ip_hostname, my_host_id))
 
         if my_host_id is None:
             return action_result.set_status(
@@ -621,16 +582,12 @@ class SandflySecurityConnector(BaseConnector):
                 if item["type"] == "process":
                     t_sandfly_list.append(item["name"])
 
-        # self.save_progress(t_sandfly_list)
-
         if len(t_sandfly_list) == 0:
             return action_result.set_status(phantom.APP_ERROR, "No Sandflies selected for scanning")
 
         # make rest call
         t_host_ids = [my_host_id]
         scan_payload = {"host_ids": t_host_ids, "sandfly_list": t_sandfly_list}
-
-        # self.save_progress(json.dumps(scan_payload))
 
         ret_val, response = self._make_rest_call(
             "/scan", action_result, method="post", data=json.dumps(scan_payload), headers=headers
@@ -648,15 +605,12 @@ class SandflySecurityConnector(BaseConnector):
         action_result.add_data(response)
 
         # Add a dictionary that is made up of the most important values from data into the summary
-        # summary = action_result.update_summary({})
-        # summary['num_data'] = len(action_result['data'])
 
         # Return success, no need to set the message, only the status
         # BaseConnector will create a textual message based off of the summary dictionary
         return action_result.set_status(phantom.APP_SUCCESS)
 
         # For now return Error with a message, in case of success we don't set the message, but use the summary
-        # return action_result.set_status(phantom.APP_ERROR, "Action not yet implemented")
 
     def _handle_sandfly_file_investigation(self, param):
         # Implement the handler here
@@ -692,7 +646,6 @@ class SandflySecurityConnector(BaseConnector):
             return action_result.get_status()
 
         # Now post process the data,  uncomment code as you deem fit
-        # self.save_progress(json.dumps(response, indent=4, sort_keys=True))
 
         my_host_id = None
 
@@ -701,17 +654,12 @@ class SandflySecurityConnector(BaseConnector):
             the_name = item["hostname"]
             last_ip = item["last_seen_ip_addr"]
             the_id = item["host_id"]
-            # self.save_progress("{} | {}".format(ip_hostname, the_name))
             if last_ip == ip_hostname:
                 my_host_id = the_id
-                # self.save_progress("last_ip match: ip_hostname: {} host_id: {}".format(ip_hostname, my_host_id))
                 break
             if the_name == ip_hostname:
                 my_host_id = the_id
-                # self.save_progress("the_name match: ip_hostname: {} host_id: {}".format(ip_hostname, my_host_id))
                 break
-
-        # self.save_progress("ip_hostname: {}\nhost_id: {}".format(ip_hostname, my_host_id))
 
         if my_host_id is None:
             return action_result.set_status(
@@ -741,16 +689,12 @@ class SandflySecurityConnector(BaseConnector):
                 if item["type"] == "file":
                     t_sandfly_list.append(item["name"])
 
-        # self.save_progress(t_sandfly_list)
-
         if len(t_sandfly_list) == 0:
             return action_result.set_status(phantom.APP_ERROR, "No Sandflies selected for scanning")
 
         # make rest call
         t_host_ids = [my_host_id]
         scan_payload = {"host_ids": t_host_ids, "sandfly_list": t_sandfly_list}
-
-        # self.save_progress(json.dumps(scan_payload))
 
         ret_val, response = self._make_rest_call(
             "/scan", action_result, method="post", data=json.dumps(scan_payload), headers=headers
@@ -768,15 +712,12 @@ class SandflySecurityConnector(BaseConnector):
         action_result.add_data(response)
 
         # Add a dictionary that is made up of the most important values from data into the summary
-        # summary = action_result.update_summary({})
-        # summary['num_data'] = len(action_result['data'])
 
         # Return success, no need to set the message, only the status
         # BaseConnector will create a textual message based off of the summary dictionary
         return action_result.set_status(phantom.APP_SUCCESS)
 
         # For now return Error with a message, in case of success we don't set the message, but use the summary
-        # return action_result.set_status(phantom.APP_ERROR, "Action not yet implemented")
 
     def _handle_sandfly_directory_investigation(self, param):
         # Implement the handler here
@@ -812,7 +753,6 @@ class SandflySecurityConnector(BaseConnector):
             return action_result.get_status()
 
         # Now post process the data,  uncomment code as you deem fit
-        # self.save_progress(json.dumps(response, indent=4, sort_keys=True))
 
         my_host_id = None
 
@@ -821,17 +761,12 @@ class SandflySecurityConnector(BaseConnector):
             the_name = item["hostname"]
             last_ip = item["last_seen_ip_addr"]
             the_id = item["host_id"]
-            # self.save_progress("{} | {}".format(ip_hostname, the_name))
             if last_ip == ip_hostname:
                 my_host_id = the_id
-                # self.save_progress("last_ip match: ip_hostname: {} host_id: {}".format(ip_hostname, my_host_id))
                 break
             if the_name == ip_hostname:
                 my_host_id = the_id
-                # self.save_progress("the_name match: ip_hostname: {} host_id: {}".format(ip_hostname, my_host_id))
                 break
-
-        # self.save_progress("ip_hostname: {}\nhost_id: {}".format(ip_hostname, my_host_id))
 
         if my_host_id is None:
             return action_result.set_status(
@@ -861,16 +796,12 @@ class SandflySecurityConnector(BaseConnector):
                 if item["type"] == "directory":
                     t_sandfly_list.append(item["name"])
 
-        # self.save_progress(t_sandfly_list)
-
         if len(t_sandfly_list) == 0:
             return action_result.set_status(phantom.APP_ERROR, "No Sandflies selected for scanning")
 
         # make rest call
         t_host_ids = [my_host_id]
         scan_payload = {"host_ids": t_host_ids, "sandfly_list": t_sandfly_list}
-
-        # self.save_progress(json.dumps(scan_payload))
 
         ret_val, response = self._make_rest_call(
             "/scan", action_result, method="post", data=json.dumps(scan_payload), headers=headers
@@ -888,15 +819,12 @@ class SandflySecurityConnector(BaseConnector):
         action_result.add_data(response)
 
         # Add a dictionary that is made up of the most important values from data into the summary
-        # summary = action_result.update_summary({})
-        # summary['num_data'] = len(action_result['data'])
 
         # Return success, no need to set the message, only the status
         # BaseConnector will create a textual message based off of the summary dictionary
         return action_result.set_status(phantom.APP_SUCCESS)
 
         # For now return Error with a message, in case of success we don't set the message, but use the summary
-        # return action_result.set_status(phantom.APP_ERROR, "Action not yet implemented")
 
     def _handle_sandfly_log_tamper_investigation(self, param):
         # Implement the handler here
@@ -932,7 +860,6 @@ class SandflySecurityConnector(BaseConnector):
             return action_result.get_status()
 
         # Now post process the data,  uncomment code as you deem fit
-        # self.save_progress(json.dumps(response, indent=4, sort_keys=True))
 
         my_host_id = None
 
@@ -941,17 +868,12 @@ class SandflySecurityConnector(BaseConnector):
             the_name = item["hostname"]
             last_ip = item["last_seen_ip_addr"]
             the_id = item["host_id"]
-            # self.save_progress("{} | {}".format(ip_hostname, the_name))
             if last_ip == ip_hostname:
                 my_host_id = the_id
-                # self.save_progress("last_ip match: ip_hostname: {} host_id: {}".format(ip_hostname, my_host_id))
                 break
             if the_name == ip_hostname:
                 my_host_id = the_id
-                # self.save_progress("the_name match: ip_hostname: {} host_id: {}".format(ip_hostname, my_host_id))
                 break
-
-        # self.save_progress("ip_hostname: {}\nhost_id: {}".format(ip_hostname, my_host_id))
 
         if my_host_id is None:
             return action_result.set_status(
@@ -981,16 +903,12 @@ class SandflySecurityConnector(BaseConnector):
                 if item["type"] == "log":
                     t_sandfly_list.append(item["name"])
 
-        # self.save_progress(t_sandfly_list)
-
         if len(t_sandfly_list) == 0:
             return action_result.set_status(phantom.APP_ERROR, "No Sandflies selected for scanning")
 
         # make rest call
         t_host_ids = [my_host_id]
         scan_payload = {"host_ids": t_host_ids, "sandfly_list": t_sandfly_list}
-
-        # self.save_progress(json.dumps(scan_payload))
 
         ret_val, response = self._make_rest_call(
             "/scan", action_result, method="post", data=json.dumps(scan_payload), headers=headers
@@ -1008,15 +926,12 @@ class SandflySecurityConnector(BaseConnector):
         action_result.add_data(response)
 
         # Add a dictionary that is made up of the most important values from data into the summary
-        # summary = action_result.update_summary({})
-        # summary['num_data'] = len(action_result['data'])
 
         # Return success, no need to set the message, only the status
         # BaseConnector will create a textual message based off of the summary dictionary
         return action_result.set_status(phantom.APP_SUCCESS)
 
         # For now return Error with a message, in case of success we don't set the message, but use the summary
-        # return action_result.set_status(phantom.APP_ERROR, "Action not yet implemented")
 
     def _handle_sandfly_user_investigation(self, param):
         # Implement the handler here
@@ -1052,7 +967,6 @@ class SandflySecurityConnector(BaseConnector):
             return action_result.get_status()
 
         # Now post process the data,  uncomment code as you deem fit
-        # self.save_progress(json.dumps(response, indent=4, sort_keys=True))
 
         my_host_id = None
 
@@ -1061,17 +975,12 @@ class SandflySecurityConnector(BaseConnector):
             the_name = item["hostname"]
             last_ip = item["last_seen_ip_addr"]
             the_id = item["host_id"]
-            # self.save_progress("{} | {}".format(ip_hostname, the_name))
             if last_ip == ip_hostname:
                 my_host_id = the_id
-                # self.save_progress("last_ip match: ip_hostname: {} host_id: {}".format(ip_hostname, my_host_id))
                 break
             if the_name == ip_hostname:
                 my_host_id = the_id
-                # self.save_progress("the_name match: ip_hostname: {} host_id: {}".format(ip_hostname, my_host_id))
                 break
-
-        # self.save_progress("ip_hostname: {}\nhost_id: {}".format(ip_hostname, my_host_id))
 
         if my_host_id is None:
             return action_result.set_status(
@@ -1101,16 +1010,12 @@ class SandflySecurityConnector(BaseConnector):
                 if item["type"] == "user":
                     t_sandfly_list.append(item["name"])
 
-        # self.save_progress(t_sandfly_list)
-
         if len(t_sandfly_list) == 0:
             return action_result.set_status(phantom.APP_ERROR, "No Sandflies selected for scanning")
 
         # make rest call
         t_host_ids = [my_host_id]
         scan_payload = {"host_ids": t_host_ids, "sandfly_list": t_sandfly_list}
-
-        # self.save_progress(json.dumps(scan_payload))
 
         ret_val, response = self._make_rest_call(
             "/scan", action_result, method="post", data=json.dumps(scan_payload), headers=headers
@@ -1128,15 +1033,12 @@ class SandflySecurityConnector(BaseConnector):
         action_result.add_data(response)
 
         # Add a dictionary that is made up of the most important values from data into the summary
-        # summary = action_result.update_summary({})
-        # summary['num_data'] = len(action_result['data'])
 
         # Return success, no need to set the message, only the status
         # BaseConnector will create a textual message based off of the summary dictionary
         return action_result.set_status(phantom.APP_SUCCESS)
 
         # For now return Error with a message, in case of success we don't set the message, but use the summary
-        # return action_result.set_status(phantom.APP_ERROR, "Action not yet implemented")
 
     def _handle_sandfly_recon_investigation(self, param):
         # Implement the handler here
@@ -1172,7 +1074,6 @@ class SandflySecurityConnector(BaseConnector):
             return action_result.get_status()
 
         # Now post process the data,  uncomment code as you deem fit
-        # self.save_progress(json.dumps(response, indent=4, sort_keys=True))
 
         my_host_id = None
 
@@ -1181,17 +1082,12 @@ class SandflySecurityConnector(BaseConnector):
             the_name = item["hostname"]
             last_ip = item["last_seen_ip_addr"]
             the_id = item["host_id"]
-            # self.save_progress("{} | {}".format(ip_hostname, the_name))
             if last_ip == ip_hostname:
                 my_host_id = the_id
-                # self.save_progress("last_ip match: ip_hostname: {} host_id: {}".format(ip_hostname, my_host_id))
                 break
             if the_name == ip_hostname:
                 my_host_id = the_id
-                # self.save_progress("the_name match: ip_hostname: {} host_id: {}".format(ip_hostname, my_host_id))
                 break
-
-        # self.save_progress("ip_hostname: {}\nhost_id: {}".format(ip_hostname, my_host_id))
 
         if my_host_id is None:
             return action_result.set_status(
@@ -1221,16 +1117,12 @@ class SandflySecurityConnector(BaseConnector):
                 if item["type"] == "recon":
                     t_sandfly_list.append(item["name"])
 
-        # self.save_progress(t_sandfly_list)
-
         if len(t_sandfly_list) == 0:
             return action_result.set_status(phantom.APP_ERROR, "No Sandflies selected for scanning")
 
         # make rest call
         t_host_ids = [my_host_id]
         scan_payload = {"host_ids": t_host_ids, "sandfly_list": t_sandfly_list}
-
-        # self.save_progress(json.dumps(scan_payload))
 
         ret_val, response = self._make_rest_call(
             "/scan", action_result, method="post", data=json.dumps(scan_payload), headers=headers
@@ -1248,15 +1140,12 @@ class SandflySecurityConnector(BaseConnector):
         action_result.add_data(response)
 
         # Add a dictionary that is made up of the most important values from data into the summary
-        # summary = action_result.update_summary({})
-        # summary['num_data'] = len(action_result['data'])
 
         # Return success, no need to set the message, only the status
         # BaseConnector will create a textual message based off of the summary dictionary
         return action_result.set_status(phantom.APP_SUCCESS)
 
         # For now return Error with a message, in case of success we don't set the message, but use the summary
-        # return action_result.set_status(phantom.APP_ERROR, "Action not yet implemented")
 
     def _handle_list_endpoints(self, param):
         # Implement the handler here
@@ -1269,10 +1158,8 @@ class SandflySecurityConnector(BaseConnector):
         # Access action parameters passed in the 'param' dictionary
 
         # Required values can be accessed directly
-        # required_parameter = param['required_parameter']
 
         # Optional values should use the .get() function
-        # optional_parameter = param.get('optional_parameter', 'default_value')
 
         # make rest call
         headers = dict()
@@ -1305,15 +1192,12 @@ class SandflySecurityConnector(BaseConnector):
             action_result.add_data(endpoint)
 
         # Add a dictionary that is made up of the most important values from data into the summary
-        # summary = action_result.update_summary({})
-        # summary['num_data'] = len(action_result['data'])
 
         # Return success, no need to set the message, only the status
         # BaseConnector will create a textual message based off of the summary dictionary
         return action_result.set_status(phantom.APP_SUCCESS)
 
         # For now return Error with a message, in case of success we don't set the message, but use the summary
-        # return action_result.set_status(phantom.APP_ERROR, "Action not yet implemented")
 
     def _handle_get_system_info(self, param):
         # Implement the handler here
@@ -1329,7 +1213,6 @@ class SandflySecurityConnector(BaseConnector):
         ip_hostname = param["ip_hostname"]
 
         # Optional values should use the .get() function
-        # optional_parameter = param.get('optional_parameter', 'default_value')
 
         # make rest call
         headers = dict()
@@ -1350,7 +1233,6 @@ class SandflySecurityConnector(BaseConnector):
             return action_result.get_status()
 
         # Now post process the data,  uncomment code as you deem fit
-        # self.save_progress(json.dumps(response, indent=4, sort_keys=True))
 
         my_host_id = None
 
@@ -1378,18 +1260,14 @@ class SandflySecurityConnector(BaseConnector):
             )
 
         # Add the response into the data section
-        # action_result.add_data(response)
 
         # Add a dictionary that is made up of the most important values from data into the summary
-        # summary = action_result.update_summary({})
-        # summary['num_data'] = len(action_result['data'])
 
         # Return success, no need to set the message, only the status
         # BaseConnector will create a textual message based off of the summary dictionary
         return action_result.set_status(phantom.APP_SUCCESS)
 
         # For now return Error with a message, in case of success we don't set the message, but use the summary
-        # return action_result.set_status(phantom.APP_ERROR, "Action not yet implemented")
 
     def _handle_list_all_users(self, param):
         # Implement the handler here
@@ -1405,7 +1283,6 @@ class SandflySecurityConnector(BaseConnector):
         ip_hostname = param["ip_hostname"]
 
         # Optional values should use the .get() function
-        # optional_parameter = param.get('optional_parameter', 'default_value')
 
         # make rest call
         headers = dict()
@@ -1426,7 +1303,6 @@ class SandflySecurityConnector(BaseConnector):
             return action_result.get_status()
 
         # Now post process the data,  uncomment code as you deem fit
-        # self.save_progress(json.dumps(response, indent=4, sort_keys=True))
 
         my_host_id = None
 
@@ -1435,14 +1311,11 @@ class SandflySecurityConnector(BaseConnector):
             the_name = item["hostname"]
             last_ip = item["last_seen_ip_addr"]
             the_id = item["host_id"]
-            # self.save_progress("{} | {}".format(ip_hostname, the_name))
             if last_ip == ip_hostname:
                 my_host_id = the_id
-                # self.save_progress("last_ip match: ip_hostname: {} host_id: {}".format(ip_hostname, my_host_id))
                 break
             if the_name == ip_hostname:
                 my_host_id = the_id
-                # self.save_progress("the_name match: ip_hostname: {} host_id: {}".format(ip_hostname, my_host_id))
                 break
 
         self.save_progress(f"ip_hostname: {ip_hostname}\nhost_id: {my_host_id}")
@@ -1456,7 +1329,6 @@ class SandflySecurityConnector(BaseConnector):
         headers["Accept"] = "application/json"
         headers["Content-Type"] = "application/json"
         headers["Authorization"] = "Bearer " + self._access_token
-        # self.save_progress(json.dumps(headers, indent=4, sort_keys=True))
 
         payload = {
             "size": 9999,
@@ -1477,7 +1349,6 @@ class SandflySecurityConnector(BaseConnector):
             },
             "sort": [{"Field": "sequence_id", "sort": "asc"}],
         }
-        # self.save_progress(json.dumps(payload, indent=4, sort_keys=True))
 
         ret_val, response = self._make_rest_call(
             "/results", action_result, method="post", data=json.dumps(payload), headers=headers
@@ -1489,7 +1360,6 @@ class SandflySecurityConnector(BaseConnector):
             return action_result.get_status()
 
         # Now post process the data,  uncomment code as you deem fit
-        # self.save_progress(json.dumps(response, indent=4, sort_keys=True))
         my_counter = 0
         data_list = response["data"]
         for item in data_list:
@@ -1502,7 +1372,6 @@ class SandflySecurityConnector(BaseConnector):
             t_data["username"] = the_username
             t_data["uid"] = the_userid
             action_result.add_data(t_data)
-            # self.save_progress("{} - username [{}] userid [{}]".format(the_nodename, the_username, the_userid))
 
         self.save_progress(f"my_counter: {my_counter}")
         self.save_progress(
@@ -1510,18 +1379,14 @@ class SandflySecurityConnector(BaseConnector):
         )
 
         # Add the response into the data section
-        # action_result.add_data(response)
 
         # Add a dictionary that is made up of the most important values from data into the summary
-        # summary = action_result.update_summary({})
-        # summary['num_data'] = len(action_result['data'])
 
         # Return success, no need to set the message, only the status
         # BaseConnector will create a textual message based off of the summary dictionary
         return action_result.set_status(phantom.APP_SUCCESS)
 
         # For now return Error with a message, in case of success we don't set the message, but use the summary
-        # return action_result.set_status(phantom.APP_ERROR, "Action not yet implemented")
 
     def _handle_list_processes(self, param):
         # Implement the handler here
@@ -1534,7 +1399,6 @@ class SandflySecurityConnector(BaseConnector):
         # Access action parameters passed in the 'param' dictionary
 
         # Required values can be accessed directly
-        # required_parameter = param['required_parameter']
 
         # Optional values should use the .get() function
         ip_hostname = param.get("ip_hostname", "")
@@ -1558,7 +1422,6 @@ class SandflySecurityConnector(BaseConnector):
             return action_result.get_status()
 
         # Now post process the data,  uncomment code as you deem fit
-        # self.save_progress(json.dumps(response, indent=4, sort_keys=True))
 
         my_host_id = None
 
@@ -1567,14 +1430,11 @@ class SandflySecurityConnector(BaseConnector):
             the_name = item["hostname"]
             last_ip = item["last_seen_ip_addr"]
             the_id = item["host_id"]
-            # self.save_progress("{} | {}".format(ip_hostname, the_name))
             if last_ip == ip_hostname:
                 my_host_id = the_id
-                # self.save_progress("last_ip match: ip_hostname: {} host_id: {}".format(ip_hostname, my_host_id))
                 break
             if the_name == ip_hostname:
                 my_host_id = the_id
-                # self.save_progress("the_name match: ip_hostname: {} host_id: {}".format(ip_hostname, my_host_id))
                 break
 
         self.save_progress(f"ip_hostname: {ip_hostname}\nhost_id: {my_host_id}")
@@ -1588,7 +1448,6 @@ class SandflySecurityConnector(BaseConnector):
         headers["Accept"] = "application/json"
         headers["Content-Type"] = "application/json"
         headers["Authorization"] = "Bearer " + self._access_token
-        # self.save_progress(json.dumps(headers, indent=4, sort_keys=True))
 
         payload = {
             "size": 9999,
@@ -1609,7 +1468,6 @@ class SandflySecurityConnector(BaseConnector):
             },
             "sort": [{"Field": "sequence_id", "sort": "asc"}],
         }
-        # self.save_progress(json.dumps(payload, indent=4, sort_keys=True))
 
         ret_val, response = self._make_rest_call(
             "/results", action_result, method="post", data=json.dumps(payload), headers=headers
@@ -1621,7 +1479,6 @@ class SandflySecurityConnector(BaseConnector):
             return action_result.get_status()
 
         # Now post process the data,  uncomment code as you deem fit
-        # self.save_progress(json.dumps(response, indent=4, sort_keys=True))
         my_counter1 = 0
         my_counter2 = 0
         data_list = response["data"]
@@ -1639,7 +1496,6 @@ class SandflySecurityConnector(BaseConnector):
             if len(the_proc_name) > 0:
                 my_counter2 += 1
                 action_result.add_data(t_data)
-                # self.save_progress("{} - process name [{}] pid [{}]".format(the_nodename, the_proc_name, the_proc_id))
 
         self.save_progress(f"my_counter: all processes {my_counter1} - non-null {my_counter2}")
         self.save_progress(
@@ -1647,18 +1503,14 @@ class SandflySecurityConnector(BaseConnector):
         )
 
         # Add the response into the data section
-        # action_result.add_data(response)
 
         # Add a dictionary that is made up of the most important values from data into the summary
-        # summary = action_result.update_summary({})
-        # summary['num_data'] = len(action_result['data'])
 
         # Return success, no need to set the message, only the status
         # BaseConnector will create a textual message based off of the summary dictionary
         return action_result.set_status(phantom.APP_SUCCESS)
 
         # For now return Error with a message, in case of success we don't set the message, but use the summary
-        # return action_result.set_status(phantom.APP_ERROR, "Action not yet implemented")
 
     def handle_action(self, param):
         ret_val = phantom.APP_SUCCESS
